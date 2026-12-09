@@ -27,8 +27,6 @@ def test_health_answers(svc):
 
 def test_health_has_quality_field(svc):
     body = H.Http(svc.base).get("/v1/health").json()
-    if "quality" not in body and svc.name == "eventhub":
-        pytest.xfail("REAL FINDING: EventHub responses carry no `quality` field; design.md IF section: every pull-REST response carries as_of, quality, status")
     assert "quality" in body, f"{svc.name}: no `quality` field on /v1/health"
 
 
@@ -47,8 +45,6 @@ def test_read_route_with_token_has_documented_shape(svc, world):
     r = H.Http(svc.base).get(svc.spec.read_route, tok(world, svc))
     body = r.json()
     assert "as_of" in body, body
-    if "quality" not in body and svc.name == "eventhub":
-        pytest.xfail("REAL FINDING: EventHub responses carry no `quality` field (design.md: every pull-REST response carries as_of, quality, status)")
     assert "quality" in body, body
     if svc.name == "desk":
         # the intake has no list route: a token reads one submission by id; an unknown id is a 404 with the refusal shape

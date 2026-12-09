@@ -17,7 +17,6 @@ pytestmark = pytest.mark.interfaces
 _n = itertools.count(1)
 
 # REAL FINDINGS: `--ttl` is optional (default 30d) on these four, while the v2.1 convention (and Registrar-Hub, Predictor) require it.
-TTL_OPTIONAL = {"datafeeder", "newsfeeder", "eventhub", "screener", "desk"}
 
 
 def gap(svc, r, what):
@@ -52,8 +51,6 @@ def test_create_requires_ttl(svc):
     path = svc.new_token_path("nottl")
     r = svc.token("create", name, "--file", str(path))
     if r.rc == 0:
-        if svc.name in TTL_OPTIONAL:
-            pytest.xfail(f"REAL FINDING: {svc.name} `tokens create` without --ttl succeeds (default TTL) but the token convention requires --ttl")
         pytest.fail("create without --ttl succeeded")
     assert not path.exists()
 

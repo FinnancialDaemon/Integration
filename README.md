@@ -46,4 +46,4 @@ Whole run: about 5 minutes. `world` (layers 1-2) and `world_wf` (layers 3-4) are
 - Bars were seeded to arrive the evening of their session, so a point-in-time read at a simulated time sees only what was known then.
 - Layer 4 simulates the Desk run job's one effect on a submission (a final state) by SQL on the throwaway database; the run job itself needs a model host (NOT COVERED). Desk settings are read at daemon start: the test restarts the intake after enabling submissions.
 - Still not covered in layers 3-4: personal Registrar (W7 database), `finn fit|size`, real providers, Desk run, grace 0 (no service accepts it; the 1m grace is waited out).
-- Open findings kept as xfail: `--ttl` optional on four services; EventHub carries no `quality`. Other earlier findings were fixed in the repos and are now plain assertions.
+- No open xfails: all earlier findings (`--ttl` required, EventHub `quality`) were fixed in the repos and are now plain assertions. Last full run: 202 passed, 13 skipped, 0 xfailed.
