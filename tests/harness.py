@@ -87,17 +87,17 @@ class Spec:
 
 
 COMPONENTS: dict[str, Spec] = {s.name: s for s in (
-    Spec("datafeeder", "DataFeeder", "v2.1-token-flags", "datafeeder", "datafeeder", "DATAFEEDER_HOME", "tokens", "datafeeder", "/v1/symbols"),
-    Spec("newsfeeder", "NewsFeeder", "v2.1-token-flags", "newsfeeder", "newsfeeder", "NEWSFEEDER_HOME", "tokens", "newsfeeder", "/v1/news"),
-    Spec("eventhub", "EventHub", "v2.1-token-flags", "eventhub", "eventhub", "EVENTHUB_HOME", "tokens", "eventhub", "/v1/events"),
-    Spec("screener", "Screener", "v2.1-token-flags", "screener", "screener", "SCREENER_HOME", "tokens", "screener", "/v1/ideas", serve_verb="serve"),
-    Spec("registrar", "Registrar", "v2.1-hub-rules", "registrar", "registrar", "REGISTRAR_HOME", "token", "registrar", "/v1/theses",
+    Spec("datafeeder", "DataFeeder", "main", "datafeeder", "datafeeder", "DATAFEEDER_HOME", "tokens", "datafeeder", "/v1/symbols"),
+    Spec("newsfeeder", "NewsFeeder", "main", "newsfeeder", "newsfeeder", "NEWSFEEDER_HOME", "tokens", "newsfeeder", "/v1/news"),
+    Spec("eventhub", "EventHub", "main", "eventhub", "eventhub", "EVENTHUB_HOME", "tokens", "eventhub", "/v1/events"),
+    Spec("screener", "Screener", "main", "screener", "screener", "SCREENER_HOME", "tokens", "screener", "/v1/ideas", serve_verb="serve"),
+    Spec("registrar", "Registrar", "main", "registrar", "registrar", "REGISTRAR_HOME", "token", "registrar", "/v1/theses",
          pre=("--plane", "hub"), home_flag=False, serve_verb="serve", port_flag=False),
-    Spec("predictor", "Predictor", "build-predictor", "predictor", "predictor", "PREDICTOR_HOME", "tokens", "predictor", "/v1/scores", serve_verb="serve"),
-    Spec("desk", "Desk", "v2.1-hosts", "desk", "desk", "DESK_HOME", "tokens", "desk", "/v1/submissions/none", serve_verb="serve",
+    Spec("predictor", "Predictor", "main", "predictor", "predictor", "PREDICTOR_HOME", "tokens", "predictor", "/v1/scores", serve_verb="serve"),
+    Spec("desk", "Desk", "main", "desk", "desk", "DESK_HOME", "tokens", "desk", "/v1/submissions/none", serve_verb="serve",
          pythonpath="src"),
 )}
-FINN_REPO, FINN_BRANCH = "Analysts", "v2.1-operator-tools"
+FINN_REPO, FINN_BRANCH = "Analysts", "main"
 SERVICE_ORDER = ("datafeeder", "newsfeeder", "eventhub", "screener", "registrar", "predictor", "desk")
 
 

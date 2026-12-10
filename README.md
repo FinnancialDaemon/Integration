@@ -20,7 +20,7 @@ Markers: `interfaces`, `interop`, `server_workflow`, `full_workflow` (layers 3 a
 Whole run: about 5 minutes. `world` (layers 1-2) and `world_wf` (layers 3-4) are two separate throwaway worlds, so workflow tests may mutate state.
 
 ## Prerequisites
-- Sibling repos under `~/FinnancialDaemon` (override with `FINND_REPOS`; default is the parent directory of this repo; `FINN_INTEGRATION_ROOT` is still accepted), each with `.venv`, on the expected branch (a different branch makes that component SKIP with the reason): DataFeeder, NewsFeeder, EventHub, Screener `v2.1-token-flags`; Registrar `v2.1-hub-rules`; Predictor `build-predictor`; Desk `v2.1-hosts`; Analysts `v2.1-operator-tools`.
+- Sibling repos under `~/FinnancialDaemon` (override with `FINND_REPOS`; default is the parent directory of this repo; `FINN_INTEGRATION_ROOT` is still accepted), each with `.venv`, on the expected branch, `main` for every component (a different branch makes that component SKIP with the reason): DataFeeder, NewsFeeder, EventHub, Screener, Registrar, Predictor, Desk, Analysts.
 - Homebrew `postgresql@17` (`FINN_INTEGRATION_PG_BIN` to override): a throwaway cluster is made per session (trust auth, 127.0.0.1, free port, socket dir `/tmp/fi-XXXX`). Without it the PostgreSQL services (Screener, Registrar-Hub, Predictor, Desk) SKIP; DataFeeder, NewsFeeder and EventHub run on SQLite.
 - Screener, Desk and Analysts have no console script in their venvs: the harness runs `python -m screener|desk` and `finn.cli.main` from their own venvs (Desk with `PYTHONPATH=Desk/src`).
 
