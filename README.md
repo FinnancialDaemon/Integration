@@ -21,7 +21,12 @@ Whole run: about 5 minutes. `world` (layers 1-2) and `world_wf` (layers 3-4) are
 
 ## Prerequisites
 - Sibling repos under `~/FinnancialDaemon` (override with `FINND_REPOS`; default is the parent directory of this repo; `FINN_INTEGRATION_ROOT` is still accepted), each with `.venv`, on the expected branch, `main` for every component (a different branch makes that component SKIP with the reason): DataFeeder, NewsFeeder, EventHub, Screener, Registrar, Predictor, Desk, Analysts.
-- Homebrew `postgresql@17` (`FINN_INTEGRATION_PG_BIN` to override): a throwaway cluster is made per session (trust auth, 127.0.0.1, free port, socket dir `/tmp/fi-XXXX`). Without it the PostgreSQL services (Screener, Registrar-Hub, Predictor, Desk) SKIP; DataFeeder, NewsFeeder and EventHub run on SQLite.
+- PostgreSQL 17 (`FINN_INTEGRATION_PG_BIN` to override; defaults to
+  Homebrew `/opt/homebrew/opt/postgresql@17/bin` or Ubuntu
+  `/usr/lib/postgresql/17/bin`): a throwaway cluster is made per session
+  (trust auth, 127.0.0.1, free port, socket dir `/tmp/fi-XXXX`). Without
+  it the PostgreSQL services (Screener, Registrar-Hub, Predictor, Desk)
+  SKIP; DataFeeder, NewsFeeder and EventHub run on SQLite.
 - Screener, Desk and Analysts have no console script in their venvs: the harness runs `python -m screener|desk` and `finn.cli.main` from their own venvs (Desk with `PYTHONPATH=Desk/src`).
 
 ## Harness (`harness.py`, `conftest.py`)
@@ -39,7 +44,8 @@ Whole run: about 5 minutes. `world` (layers 1-2) and `world_wf` (layers 3-4) are
 - Predictor `train`/`score` with a real record (it refuses below `min_sample_size`); `/v1/scores` is checked empty.
 - `finn` commands that need the personal Registrar (W7: `fit`, `size`, `submit`); only `finn user` and finn's read client are tested.
 - Proxy, Operator, install modes, systemd, ports 8701-8708.
-- `price_drop` runs inside the profile's market window on the wall clock; the test skips (NOT COVERED) outside it.
+- `price_drop` runs at a simulated market-window timestamp via
+  `harness.screener_at` (clock-independent).
 
 ## Layers 3 and 4 notes
 - `chain.py` runs the Server chain once per session on `world_wf`: Screener `run --as-of` on 12 past sessions (3 batches), Desk-shaped bundles ingested by the Hub at a SIMULATED time (`harness.registrar_at` freezes the Registrar's application clock through its own `cli.main`; there is no clock flag), Hub `track` at a simulated mid time and at the real now, Screener `grade`, Predictor `train` and `score` (TEST `min_sample_size` 4, evaluation 1/1/1 months, holdout in 2030).

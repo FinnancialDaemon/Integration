@@ -55,12 +55,17 @@ def test_screener_events_reach_eventhub_with_the_screener_source(world, screened
 
 
 def test_price_drop_event(world, screened):
+    sc = world.comp("screener")
+    drop_day = screened["drop_day"]
+    off_hours = datetime(drop_day.year, drop_day.month, drop_day.day,
+                         23, 30, tzinfo=timezone.utc)
+    off = H.screener_at(sc, off_hours, "drop", "--dry-run")
+    assert off.rc == 0 and "outside window" in off.out, off.out + off.err
     out = screened["drop"].out
     assert screened["drop"].rc == 0, screened["drop"].err
     import re
-    if not re.search(r"\b[1-9]\d* new drop", out):
-        pytest.skip(f"price_drop NOT COVERED: `screener drop` found no drop now ({out.strip()[:120]}); it only runs inside the profile's market window "
-                    "(09:30-16:15 New York) on the wall clock and this suite cannot move the clock")
+    day = drop_day.date().isoformat()
+    assert f"{day}:" in out and re.search(r"\b[1-9]\d* new drop", out), out
     ev = world.http("eventhub").get("/v1/events?kind=price_drop", world.tokens["eventhub"]).json()["events"]
     assert ev and all(e["source"] == "screener" and e["subject"] == "A001" for e in ev)
     assert {e["payload"]["level"] for e in ev} <= {"300", "500", "1000"} | {300, 500, 1000}

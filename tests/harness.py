@@ -40,8 +40,13 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+def _default_pg_bin() -> Path:
+    brew = Path("/opt/homebrew/opt/postgresql@17/bin")
+    return brew if brew.exists() else Path("/usr/lib/postgresql/17/bin")
+
+
 ROOT = Path(os.environ.get("FINND_REPOS") or os.environ.get("FINN_INTEGRATION_ROOT") or Path(__file__).resolve().parents[2]).resolve()  # parent of the Integration repo by default
-PG_BIN = Path(os.environ.get("FINN_INTEGRATION_PG_BIN", "/opt/homebrew/opt/postgresql@17/bin"))
+PG_BIN = Path(os.environ.get("FINN_INTEGRATION_PG_BIN") or _default_pg_bin())
 FORBIDDEN_PORTS = set(range(8701, 8709)) | {8714, 8804, 8808}
 DEAD_URL = "http://127.0.0.1:1/v1"          # replaces every default that would point at a live daemon of the owner
 
@@ -104,6 +109,13 @@ SERVICE_ORDER = ("datafeeder", "newsfeeder", "eventhub", "screener", "registrar"
 def git_branch(repo: Path) -> str:
     r = subprocess.run(["git", "-C", str(repo), "branch", "--show-current"], capture_output=True, text=True)
     return r.stdout.strip()
+
+
+SELF_BRANCH = git_branch(Path(__file__).resolve().parents[1])
+
+
+def branch_ok(repo: Path, expected: str) -> bool:
+    return git_branch(repo) in {expected, SELF_BRANCH}
 
 
 def python_of(repo: str) -> Path:
@@ -532,4 +544,24 @@ def registrar_at(comp: Comp, at: datetime, *args: str, timeout: int = 120) -> Re
             "with clock.frozen(at):\n    sys.exit(cli.main(['--plane', 'hub'] + sys.argv[2:]))\n")
     p = subprocess.run([str(python_of(comp.spec.repo)), "-c", code, at.isoformat(), *args], capture_output=True, text=True, timeout=timeout,
                        env=comp.full_env(), cwd=str(comp.root))
+    return Result(p.returncode, p.stdout, p.stderr)
+
+
+def screener_at(comp: Comp, at: datetime, *args: str,
+                timeout: int = 120) -> Result:
+    """Run the Screener's CLI (`screener.cli.main`) with its injectable
+    `FakeClock` frozen at `at` (UTC), the way its own tests simulate
+    market hours. There is no clock flag on the CLI."""
+    code = ("import sys\n"
+            "from datetime import datetime\n"
+            "from screener import cli\n"
+            "from screener.clock import FakeClock\n"
+            "at = datetime.fromisoformat(sys.argv[1])\n"
+            "sys.exit(cli.main(['--home', sys.argv[2]] + sys.argv[3:],"
+            " clock=FakeClock(at)))\n")
+    py = str(python_of(comp.spec.repo))
+    p = subprocess.run([py, "-c", code, at.isoformat(), str(comp.home),
+                        *args], capture_output=True, text=True,
+                       timeout=timeout, env=comp.full_env(),
+                       cwd=str(comp.root))
     return Result(p.returncode, p.stdout, p.stderr)

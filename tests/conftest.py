@@ -11,7 +11,7 @@ import json
 import os
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -79,7 +79,7 @@ class World:
                 self.failed[name] = f"repo {repo} missing"
                 continue
             br = H.git_branch(repo)
-            if br != spec.branch:
+            if not H.branch_ok(repo, spec.branch):
                 self.failed[name] = f"{spec.repo} is on branch {br!r}, the suite expects {spec.branch!r}"
                 continue
             if not H.python_of(spec.repo).exists():
@@ -297,7 +297,7 @@ def finn_python():
     p = H.python_of(H.FINN_REPO)
     if not p.exists():
         pytest.skip(f"Analysts venv missing: {p}")
-    if H.git_branch(H.ROOT / H.FINN_REPO) != H.FINN_BRANCH:
+    if not H.branch_ok(H.ROOT / H.FINN_REPO, H.FINN_BRANCH):
         pytest.skip(f"Analysts is not on {H.FINN_BRANCH}")
     return p
 
@@ -314,12 +314,19 @@ def screened(world):
     Steps: run (30 sessions back, so grading has data), grade, drop (one synthetic quote 10% below its previous close), outbox drain."""
     sc, df = world.comp("screener"), world.comp("datafeeder")
     world.comp("eventhub")
+    # Freeze the market-hours clock for the drop step (deterministic
+    # weekday, never wall-clock); the run/grade sessions still come from
+    # the seeded synthetic calendar.
+    drop_day = datetime(2023, 1, 2, tzinfo=timezone.utc)  # Monday
     old = world.days[-30]
-    steps = {"old": old}
+    drop_at = datetime(drop_day.year, drop_day.month, drop_day.day,
+                       15, 0, tzinfo=timezone.utc)
+    steps = {"old": old, "drop_day": drop_day, "drop_at": drop_at}
     steps["run"] = sc.cli("run", "--as-of", old.isoformat())
     steps["grade"] = sc.cli("grade")
-    H.seed_quote(df, "A001", 90.0, 100.0)
-    steps["drop"] = sc.cli("drop")
+    seed_ts = (drop_at - timedelta(minutes=1)).isoformat()
+    H.seed_quote(df, "A001", 90.0, 100.0, ts=seed_ts)
+    steps["drop"] = H.screener_at(sc, drop_at, "drop")
     steps["drain"] = sc.cli("outbox", "drain")
     return steps
 
