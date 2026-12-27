@@ -1,0 +1,23 @@
+# File: pyproject.toml
+# Purpose: packaging for the Integration repo's own src/ tree (the
+# Task-5 ratings tools of 2026-12-26) so `python3 -m venv .venv &&
+# pip install -e .` works; the cross-component suite in tests/ runs
+# against the SIBLING repos' venvs, not this one.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finnancialdaemon-integration"
+version = "0.1.0"
+description = "Cross-component integration suite plus the Task-5 tools."
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
