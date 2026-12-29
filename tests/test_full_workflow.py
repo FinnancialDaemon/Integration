@@ -131,6 +131,8 @@ def test_1_user_add_creates_eight_tokens_and_the_config_block(op, world_wf):
     op.install_config()                                  # config.json (bases: throwaway ports) and secrets/<service>.token from the printed files
     shutil.copyfile(op.hub_token, op.fh / "secrets" / "localhub.token")
     (op.fh / "secrets" / "localhub.token").chmod(0o600)
+    shutil.copyfile(op.hub_token, op.fh / "secrets" / "localhub-publish.token")
+    (op.fh / "secrets" / "localhub-publish.token").chmod(0o600)
 
 
 def test_2_finn_reads_datafeeder_screener_hub_predictor(op, chain):
